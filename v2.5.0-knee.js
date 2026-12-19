@@ -99,6 +99,10 @@
     if(active&&['checkin','plan','library'].some(id=>el(id)?.classList.contains('active')))go('rehab');
   }
   function renderAll(){setFields(setup,data.setup);renderExercises();renderTrends();renderEntries();renderMode()}
+  const renderVersion=()=>document.querySelectorAll('.version').forEach(n=>n.textContent='V2.5.0');
+  const legacyRefresh=refreshAll;
+  refreshAll=function(){const result=legacyRefresh.apply(this,arguments);renderVersion();return result};
+  renderVersion();
   const legacyGo=go;
   go=function(id){return legacyGo(data.active&&['checkin','plan','library'].includes(id)?'rehab':id)};
   // Le menu latéral est masqué sur téléphone : ajouter le module à la barre mobile.
