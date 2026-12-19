@@ -1,0 +1,30 @@
+/* APEX V2.5.0 — genou, styles isolés */
+#rehab{font-size:16px}
+#rehab .rehab-mode{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#rehab .rehab-mode>div{flex:1;min-width:220px}
+#rehab .rehab-mode>.rehab-note{flex-basis:100%}
+#rehab .rehab-note{font-size:14px;color:var(--muted);line-height:1.55;margin:10px 0}
+#rehab .rehab-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:12px 0;align-items:end}
+#rehab form label{display:block;font-size:14px;margin-bottom:8px}
+#rehab form input:not([type=checkbox]),#rehab textarea,#rehab select{width:100%;margin-top:5px;font-size:16px}
+#rehab .rehab-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+#rehab .rehab-trends article{border:1px solid var(--line);border-radius:11px;background:var(--soft);padding:14px;min-width:0}
+#rehab .rehab-trends small{display:block;font-size:13px;color:var(--muted)}
+#rehab .rehab-trends strong{display:block;font-size:22px;margin:8px 0}
+#rehab .rehab-entry,#rehab .rehab-exercise{padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+#rehab .rehab-entry p,#rehab .rehab-exercise p{margin:5px 0;line-height:1.45}
+#rehab .rehab-entry>div:first-child,#rehab .rehab-exercise>div:first-child{flex:1;min-width:min(100%,210px)}
+#rehab .rehab-entry small{font-size:13px;color:var(--muted)}
+#rehab .rehab-check{display:flex;align-items:flex-start;gap:8px;font-size:14px;margin:10px 0}
+#rehab .rehab-check input{width:auto;margin:3px 0}
+#rehab .rehab-import{display:inline-flex;align-items:center;cursor:pointer;font-size:14px;padding:12px 16px}
+#rehabImport{display:none}
+#rehabStatus{margin-top:12px;font-size:14px;color:var(--accent)}
+#rehabStatus[data-error=true]{color:var(--red)}
+#rehabCockpit{display:none}
+body.apex-rehab-active #cockpit> :not(#rehabCockpit){display:none!important}
+body.apex-rehab-active #rehabCockpit{display:block}
+body.apex-rehab-active #testCountdown{visibility:hidden}
+body.apex-rehab-active #profile .week-builder,body.apex-rehab-active #profile .week-preview{display:none}
+body.apex-rehab-active button[data-view=rehab]{background:var(--accent);color:white}
+@media(max-width:600px){#rehab .panel{padding:16px}#rehab .rehab-trends{grid-template-columns:repeat(2,minmax(0,1fr))}#rehab .rehab-fields{grid-template-columns:1fr}#rehab .section-head{align-items:flex-start}}
