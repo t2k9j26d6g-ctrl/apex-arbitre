@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>APEX Arbitre V2.5.0</title>
+  <title>APEX Arbitre V2.5.1</title>
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="v2.5.0-knee.css" />
+  <link rel="stylesheet" href="v2.5.0-knee.css?v=2.5.1" />
 </head>
-<body data-apex-version="V2.5.0">
+<body data-apex-version="V2.5.1">
 <header class="topbar">
   <div><div class="brand">APEX <span>ARBITRE</span></div><div class="subtitle">Adaptation • Préparation • État • eXécution</div></div>
-  <div class="top-right"><span id="testCountdown" class="countdown">Test J-12</span><span id="cloudTopStatus" class="cloud-top-status local">LOCAL</span><span class="version">V2.5.0</span></div>
+  <div class="top-right"><span id="testCountdown" class="countdown">Test J-12</span><span id="cloudTopStatus" class="cloud-top-status local">LOCAL</span><span class="version">V2.5.1</span></div>
 </header>
 <div class="layout">
   <aside class="sidebar">
@@ -24,7 +24,7 @@
     <button class="nav" data-view="mental">◎ Mental / TOP</button>
     <button class="nav" data-view="history">↺ Historique</button>
     <button class="nav" data-view="sync">☁ Synchronisation</button>
-    <div class="aside-note">V2.5.0 · Suivi sportif et préparation genou.</div>
+    <div class="aside-note">V2.5.1 · Suivi sportif et préparation genou.</div>
   </aside>
 
   <main class="content">
@@ -63,8 +63,14 @@
           <div class="actions"><button type="submit" class="primary">Enregistrer mon parcours</button></div>
         </form>
       </div>
+      <div class="panel rehab-catalog-panel" id="rehabCatalogPanel">
+        <div class="panel-head"><h2>Renforcement avant l’intervention</h2><span class="badge">À valider avec le kiné</span></div>
+        <p class="rehab-note">Sélection de mouvements de préhabilitation du genou. Priorité au quadriceps, puis aux muscles de la hanche et de la chaîne postérieure. Les fiches décrivent le geste ; le kinésithérapeute fixe les séries, répétitions, durée, amplitude et résistance selon ton genou.</p>
+        <div id="rehabCatalog" class="rehab-catalog"></div>
+        <div class="rehab-caution"><b>Vigilance genou</b><p>Ne commence pas un exercice non validé, ne force pas sur une douleur croissante et interromps la séance en cas de poussée douloureuse ou de gonflement inhabituel. Demande conseil à ton équipe soignante avant de reprendre ou de progresser.</p><details><summary>Sources des fiches</summary><ul><li><a href="https://www.cuh.nhs.uk/my-planned-care-a-z/orthopaedic-surgery-knee-replacement/" target="_blank" rel="noopener noreferrer">Cambridge University Hospitals — préparation à la prothèse du genou</a></li><li><a href="https://www.plymouthhospitals.nhs.uk/display-pil/pil-preparing-for-your-knee-replacement-operation-6850/" target="_blank" rel="noopener noreferrer">University Hospitals Plymouth — exercices préopératoires</a></li><li><a href="https://www.swbh.nhs.uk/wp-content/uploads/2023/11/What-is-a-knee-replacement-ML5000.pdf#page=6" target="_blank" rel="noopener noreferrer">Sandwell and West Birmingham NHS — exercices de préparation</a></li><li><a href="https://www.stgeorges.nhs.uk/wp-content/uploads/2020/07/SWLEOC-Knee-Replacement-Booklet-PRINT.pdf#page=7" target="_blank" rel="noopener noreferrer">South West London Elective Orthopaedic Centre — pont fessier</a></li><li><a href="https://roh.nhs.uk/services-information/therapy/exercises-for-osteoarthritis-of-the-knee" target="_blank" rel="noopener noreferrer">Royal Orthopaedic Hospital — exercices pour la gonarthrose</a></li><li><a href="https://www.ameli.fr/assure/sante/themes/arthrose-genou/vivre-arthrose-genou" target="_blank" rel="noopener noreferrer">Assurance Maladie — adapter l’activité aux douleurs</a></li></ul></details></div>
+      </div>
       <div class="panel"><div class="panel-head"><h2>Mes exercices validés</h2></div><p class="rehab-note">Ajoute uniquement les exercices convenus avec ton kinésithérapeute, sans progression automatique.</p>
-        <form id="rehabExerciseForm" class="rehab-fields"><label>Exercice<input name="name" required maxlength="120" placeholder="Nom de l’exercice"></label><label>Consigne / dosage validés<input name="dose" required maxlength="220" placeholder="Séries, durée, amplitude…"></label><button class="primary" type="submit">Ajouter</button></form>
+        <form id="rehabExerciseForm" class="rehab-fields"><label>Exercice<input name="name" required maxlength="120" placeholder="Nom de l’exercice"></label><label>Consigne / dosage validés<input name="dose" required maxlength="220" placeholder="Séries, durée, amplitude…"></label><label class="rehab-confirm"><input type="checkbox" name="approved" required> Mon kiné a validé cet exercice et son dosage.</label><button class="primary" type="submit">Ajouter</button></form>
         <div id="rehabExercises"></div>
       </div>
       <div class="panel"><div class="panel-head"><h2>Journal de suivi</h2><span class="badge">Saisie quotidienne</span></div>
@@ -116,7 +122,9 @@
     </section>
 
     <section id="plan" class="view">
-      <div class="section-head"><div><span class="eyebrow">OBJECTIF : TEST + SAISON RUGBY</span><h1>Plan APEX</h1><p>Jusqu’au 29/08, priorité au test Yo-Yo. Après le test, APEX bascule en maintien saison : cardio, barre Pilates, mobilité et récupération.</p></div><button class="ghost" onclick="resetPlan()">Réinitialiser le plan V2.0</button></div>
+      <div class="section-head"><div><span class="eyebrow">OBJECTIF : TEST + SAISON RUGBY</span><h1>Plan APEX</h1><p>Planning à partir d’aujourd’hui. Les séances passées sont conservées et peuvent être réaffichées.</p></div><button class="ghost" onclick="resetPlan()">Réinitialiser le plan V2.0</button></div>
+      <div class="panel apex-plan-controls"><div><b id="apexPlanRange">À partir d’aujourd’hui</b><p class="muted" id="apexPlanCount"></p></div><button type="button" class="ghost" id="apexPlanHistoryToggle" aria-pressed="false" aria-controls="planTimeline">Afficher l’historique</button><p id="apexPlanReadOnly" hidden class="muted">Mode genou actif : planning consultable, entraînement automatique suspendu.</p></div>
+      <div id="apexPlanEmpty" class="panel" hidden>Aucune séance prévue à partir d’aujourd’hui. L’historique reste disponible.</div>
       <div id="planTimeline" class="timeline"></div>
     </section>
 
@@ -249,6 +257,6 @@
   <script src="v2.3.0-adaptive.js"></script>
   <script src="v2.3.1-explain.js"></script>
   <script src="v2.4.0-progress.js"></script>
-  <script src="v2.5.0-knee.js"></script>
+  <script src="v2.5.0-knee.js?v=2.5.1"></script>
 </body>
 </html>
