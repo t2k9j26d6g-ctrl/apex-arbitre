@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>APEX Arbitre V2.2.0 Coach</title>
+  <title>APEX Arbitre V2.5.0</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="v2.5.0-knee.css" />
 </head>
-<body data-apex-version="V2.2.0">
+<body data-apex-version="V2.5.0">
 <header class="topbar">
   <div><div class="brand">APEX <span>ARBITRE</span></div><div class="subtitle">Adaptation • Préparation • État • eXécution</div></div>
-  <div class="top-right"><span id="testCountdown" class="countdown">Test J-12</span><span id="cloudTopStatus" class="cloud-top-status local">LOCAL</span><span class="version">V2.4.0</span></div>
+  <div class="top-right"><span id="testCountdown" class="countdown">Test J-12</span><span id="cloudTopStatus" class="cloud-top-status local">LOCAL</span><span class="version">V2.5.0</span></div>
 </header>
 <div class="layout">
   <aside class="sidebar">
     <button class="nav active" data-view="cockpit">✦ Cockpit du jour</button>
     <button class="nav" data-view="checkin">♥ Check-in matin</button>
+    <button class="nav" data-view="rehab">✚ Préparation genou</button>
     <button class="nav" data-view="plan">▦ Plan & saison</button>
     <button class="nav" data-view="profile">⚙ Profil & semaine</button>
     <button class="nav" data-view="library">▶ Bibliothèque séances</button>
@@ -22,7 +24,7 @@
     <button class="nav" data-view="mental">◎ Mental / TOP</button>
     <button class="nav" data-view="history">↺ Historique</button>
     <button class="nav" data-view="sync">☁ Synchronisation</button>
-    <div class="aside-note">V2.4.0 Suivi longitudinal : charge réelle, régularité, historique hebdomadaire et progression deviennent visibles.</div>
+    <div class="aside-note">V2.5.0 · Suivi sportif et préparation genou.</div>
   </aside>
 
   <main class="content">
@@ -38,6 +40,60 @@
       </div>
       <div class="panel prep-panel"><div class="panel-head"><div><h2>Indice APEX de préparation</h2><p class="muted mini">Un repère interne et transparent : spécifique 40 % · disponibilité physique 25 % · fraîcheur 20 % · mental 15 %.</p></div><span id="prepBadge" class="badge neutral">En construction</span></div><div id="prepIndex"></div></div>
       <div class="panel"><div class="panel-head"><h2>Les 4 piliers APEX</h2><span class="muted">un seul cockpit, quatre leviers</span></div><div class="pillar-grid"><article>🏃<b>Cardio</b><span>Fractionné, Yo-Yo, endurance utile</span></article><article>🏋️<b>Renforcement</b><span>Chaîne postérieure, stabilité, gainage</span></article><article>🧘<b>Mobilité / récupération</b><span>Préserver la fraîcheur et la mobilité</span></article><article>🧠<b>Mental / TOP</b><span>Confiance, activation, projection, routines</span></article></div></div>
+    </section>
+
+    <section id="rehab" class="view">
+      <div class="section-head"><div><h1>Préparation genou</h1><p>Préparer l’intervention, suivre la récupération et documenter la reprise d’activité avec les soignants.</p></div><span class="badge" id="rehabModeBadge">Mode sport</span></div>
+      <div class="panel rehab-mode">
+        <div><h2>Mode préparation / récupération</h2><p id="rehabModeText">Le mode sport reste actif. Le journal genou est accessible indépendamment.</p></div>
+        <button type="button" class="primary" id="rehabToggle">Activer le mode genou</button>
+        <p class="rehab-note">Quand ce mode est actif, APEX suspend ses séances et recommandations sportives automatiques sur cet appareil sans effacer le plan existant. Il ne prescrit pas de rééducation ni ne valide une reprise sportive.</p>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Mon parcours</h2><span class="badge">À personnaliser</span></div>
+        <form id="rehabSetup">
+          <div class="rehab-fields">
+            <label>Étape<select name="phase"><option value="pre">Préparation préopératoire</option><option value="post">Récupération postopératoire</option><option value="return">Reprise encadrée de l’activité</option></select></label>
+            <label>Genou<select name="side"><option value="">Non renseigné</option><option>Droit</option><option>Gauche</option></select></label>
+            <label>Intervention prévue / réalisée (facultatif)<input type="date" name="surgery"></label>
+            <label>Prochain rendez-vous (facultatif)<input type="date" name="consult"></label>
+          </div>
+          <label>Type de prothèse ou intervention (à confirmer)<input name="implant" maxlength="160" placeholder="Ex. PUC externe à plateau fixe"></label>
+          <label>Consignes validées par mon chirurgien / kiné<textarea name="instructions" maxlength="3000" placeholder="Exercices, fréquence, restrictions et critères fixés par le professionnel."></textarea></label>
+          <label>Objectif fonctionnel ou sportif<input name="goal" maxlength="200" placeholder="Ex. retrouver une marche confortable, puis discuter la reprise sportive"></label>
+          <div class="actions"><button type="submit" class="primary">Enregistrer mon parcours</button></div>
+        </form>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Mes exercices validés</h2></div><p class="rehab-note">Ajoute uniquement les exercices convenus avec ton kinésithérapeute, sans progression automatique.</p>
+        <form id="rehabExerciseForm" class="rehab-fields"><label>Exercice<input name="name" required maxlength="120" placeholder="Nom de l’exercice"></label><label>Consigne / dosage validés<input name="dose" required maxlength="220" placeholder="Séries, durée, amplitude…"></label><button class="primary" type="submit">Ajouter</button></form>
+        <div id="rehabExercises"></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Journal de suivi</h2><span class="badge">Saisie quotidienne</span></div>
+        <form id="rehabJournal">
+          <div class="rehab-fields">
+            <label>Date<input type="date" name="date" required></label>
+            <label>Douleur avant activité /10<input type="number" name="before" min="0" max="10" step="1" placeholder="Facultatif"></label>
+            <label>Douleur après activité /10<input type="number" name="after" min="0" max="10" step="1" placeholder="Facultatif"></label>
+            <label>Douleur le lendemain /10<input type="number" name="next" min="0" max="10" step="1" placeholder="À compléter le lendemain"></label>
+            <label>Gonflement<select name="swelling"><option value="">Non évalué</option><option>Aucun</option><option>Stable</option><option>Augmenté</option></select></label>
+            <label>Flexion mesurée (°)<input type="number" name="flexion" min="0" max="160" step="1" placeholder="Si mesurée"></label>
+            <label>Déficit d’extension mesuré (°)<input type="number" name="extension" min="0" max="90" step="1" placeholder="0 = extension complète"></label>
+            <label>Tour de cuisse droit (cm)<input type="number" name="right" min="15" max="100" step="0.1" placeholder="Si mesuré"></label>
+            <label>Tour de cuisse gauche (cm)<input type="number" name="left" min="15" max="100" step="0.1" placeholder="Si mesuré"></label>
+            <label>Marche / activité réalisée (min)<input type="number" name="minutes" min="0" max="600" step="1" placeholder="Facultatif"></label>
+          </div>
+          <p class="rehab-note">Pour comparer les tours de cuisse, utiliser toujours le même repère convenu avec le kiné.</p>
+          <div><b>Exercices réalisés aujourd’hui</b><div id="rehabExerciseChecks"></div></div>
+          <label>Ressenti, gêne ou consigne du professionnel<textarea name="note" maxlength="2500"></textarea></label>
+          <div class="actions"><button class="primary" type="submit">Enregistrer la journée</button><button type="button" id="rehabNewDay" class="ghost">Nouvelle saisie</button></div>
+        </form>
+        <div id="rehabStatus" role="status" aria-live="polite"></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Évolution</h2><span class="badge">Mesures observées</span></div>
+        <div id="rehabTrends" class="rehab-trends"></div><p class="rehab-note">Les changements de mesures ne sont pas un score médical et ne constituent pas une autorisation de reprendre le sport.</p>
+        <div id="rehabEntries"></div>
+      </div>
+      <div class="panel"><h2>Données de suivi</h2><p class="rehab-note">Ce journal est conservé dans ce navigateur uniquement. Il n’est pas synchronisé avec Supabase ni inclus dans la sauvegarde APEX classique. Exporte-le régulièrement et conserve le fichier en lieu sûr.</p><div class="actions"><button type="button" class="primary" id="rehabExport">Exporter le journal JSON</button><button type="button" class="ghost" id="rehabCsv">Exporter le bilan CSV</button><label class="ghost rehab-import">Importer le journal<input type="file" id="rehabImport" accept=".json,application/json"></label></div></div>
+      <p class="rehab-note">Informations générales : <a href="https://www.ameli.fr/assure/sante/themes/arthrose-genou/vivre-arthrose-genou" target="_blank" rel="noopener noreferrer">Assurance Maladie — vivre avec une arthrose du genou</a>. Les décisions de traitement et de reprise relèvent de l’équipe soignante.</p>
     </section>
 
     <section id="checkin" class="view">
@@ -193,5 +249,6 @@
   <script src="v2.3.0-adaptive.js"></script>
   <script src="v2.3.1-explain.js"></script>
   <script src="v2.4.0-progress.js"></script>
+  <script src="v2.5.0-knee.js"></script>
 </body>
 </html>
