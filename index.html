@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>APEX Arbitre V2.5.2</title>
+  <title>APEX Arbitre V2.5.3</title>
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="v2.5.0-knee.css?v=2.5.2" />
+  <link rel="stylesheet" href="v2.5.0-knee.css?v=2.5.3" />
 </head>
-<body data-apex-version="V2.5.2">
+<body data-apex-version="V2.5.3">
 <header class="topbar">
   <div><div class="brand">APEX <span>ARBITRE</span></div><div class="subtitle">Adaptation • Préparation • État • eXécution</div></div>
-  <div class="top-right"><span id="testCountdown" class="countdown">Test J-12</span><span id="cloudTopStatus" class="cloud-top-status local">LOCAL</span><span class="version">V2.5.2</span></div>
+  <div class="top-right"><span id="testCountdown" class="countdown">Test J-12</span><span id="cloudTopStatus" class="cloud-top-status local">LOCAL</span><span class="version">V2.5.3</span></div>
 </header>
 <div class="layout">
   <aside class="sidebar">
@@ -24,7 +24,7 @@
     <button class="nav" data-view="mental">◎ Mental / TOP</button>
     <button class="nav" data-view="history">↺ Historique</button>
     <button class="nav" data-view="sync">☁ Synchronisation</button>
-    <div class="aside-note">V2.5.2 · Suivi sportif et préparation genou.</div>
+    <div class="aside-note">V2.5.3 · Suivi sportif et préparation genou.</div>
   </aside>
 
   <main class="content">
@@ -127,13 +127,13 @@
       <div class="panel rehab-planner"><div class="panel-head"><h2>Renforcement genou</h2><button type="button" class="primary" id="rehabPlanToggle" aria-expanded="false" aria-controls="rehabPlanEditor">Programmer</button></div>
         <p id="rehabPlanSummary" class="muted"></p>
         <div id="rehabPlanEditor" hidden>
-          <p>Choisis les exercices déjà validés et les dates convenues avec ton kiné.</p>
+          <p>Choisis une date. Tu peux réserver une séance sans exercice et compléter son contenu avec ton kiné ensuite.</p>
           <button type="button" class="ghost" id="rehabPlanChoose">Gérer mes exercices validés</button>
           <form id="rehabPlanForm">
-            <fieldset><legend>Exercices à programmer</legend><div id="rehabPlanOptions"></div></fieldset>
+            <fieldset><legend>Exercices validés (facultatif pour réserver)</legend><div id="rehabPlanOptions"></div></fieldset>
             <div class="rehab-plan-fields"><label>Date de début<input name="start" type="date" required></label><label>Fréquence<select name="repeat"><option value="once">Une fois</option><option value="weekly">Chaque semaine</option></select></label></div>
             <div id="rehabPlanRecurrence" hidden><label>Dernière date<input name="end" type="date"></label><fieldset><legend>Jours convenus avec le kiné</legend><div class="rehab-plan-weekdays"><label><input type="checkbox" name="weekday" value="1"> Lun.</label><label><input type="checkbox" name="weekday" value="2"> Mar.</label><label><input type="checkbox" name="weekday" value="3"> Mer.</label><label><input type="checkbox" name="weekday" value="4"> Jeu.</label><label><input type="checkbox" name="weekday" value="5"> Ven.</label><label><input type="checkbox" name="weekday" value="6"> Sam.</label><label><input type="checkbox" name="weekday" value="0"> Dim.</label></div></fieldset></div>
-            <label class="rehab-plan-check"><input name="approved" type="checkbox" required> Les dates et la fréquence correspondent aux consignes de mon kiné.</label>
+            <label class="rehab-plan-check" id="rehabPlanApproval" hidden><input name="approved" type="checkbox"> Les exercices, les dates et la fréquence correspondent aux consignes de mon kiné.</label><p class="muted" id="rehabPlanRules"></p>
             <button type="submit" class="primary" id="rehabPlanSubmit">Ajouter au planning</button>
           </form>
           <button type="button" class="ghost" id="rehabPlanCancelAll" hidden>Annuler les séances genou à venir</button>
@@ -273,6 +273,6 @@
   <script src="v2.3.0-adaptive.js"></script>
   <script src="v2.3.1-explain.js"></script>
   <script src="v2.4.0-progress.js"></script>
-  <script src="v2.5.0-knee.js?v=2.5.2"></script>
+  <script src="v2.5.0-knee.js?v=2.5.3"></script>
 </body>
 </html>
