@@ -45,8 +45,44 @@
   const setup=el('rehabSetup'),journal=el('rehabJournal'),exerciseForm=el('rehabExerciseForm');
   const labelExercise=a=>a.name+' — '+a.dose;
   function checkedExercises(){return [...el('rehabExerciseChecks').querySelectorAll('input:checked')].map(n=>n.value)}
+  const prehabCatalog=[
+    {name:'Contraction isométrique du quadriceps',group:'Quadriceps · activation',how:'Assis ou allongé, jambe tendue et soutenue. Contracter l’avant de la cuisse en rapprochant doucement l’arrière du genou du support. Relâcher complètement.',focus:'Contrôle de la contraction, sans mouvement forcé ni charge ajoutée.'},
+    {name:'Extension courte sur serviette roulée',group:'Quadriceps · contrôle',how:'Allongé, poser une serviette roulée sous le genou. Contracter la cuisse pour soulever progressivement le talon, sans décoller le genou de la serviette. Redescendre lentement.',focus:'Amplitude et maintien à définir avec le kiné.'},
+    {name:'Élévation de jambe tendue',group:'Quadriceps · contrôle',how:'Allongé, contracter la cuisse de la jambe tendue, soulever légèrement la jambe puis la redescendre en contrôlant le mouvement.',focus:'À faire uniquement si le genou reste bien tendu, sans compensation ni douleur croissante. Si le verrouillage est difficile, le signaler au kiné.'},
+    {name:'Extension du genou assis',group:'Quadriceps · renforcement',how:'Assis sur une chaise stable, tendre progressivement le genou dans l’amplitude autorisée, puis revenir lentement.',focus:'Sans poids ni résistance par défaut ; amplitude à déterminer avec le kiné.'},
+    {name:'Contraction isométrique des fessiers',group:'Fessiers · activation',how:'Assis ou allongé, contracter les fessiers puis relâcher progressivement, sans déplacer le bassin.',focus:'Travail musculaire sans appui supplémentaire sur le genou.'},
+    {name:'Pont fessier bilatéral',group:'Fessiers et chaîne postérieure',how:'Allongé sur le dos, genoux fléchis et pieds posés. Soulever le bassin dans une amplitude confortable, puis redescendre lentement.',focus:'À valider selon la tolérance de la flexion et de l’appui. Pas de pont unilatéral automatique.'},
+    {name:'Ouverture de hanche sur le côté (clamshell)',group:'Hanche · stabilité',how:'Allongé sur le côté, genoux fléchis selon la tolérance, garder les pieds ensemble et ouvrir doucement le genou supérieur sans rouler le bassin. Revenir lentement.',focus:'Aucune bande élastique par défaut ; déterminer le mouvement et les appuis avec le kiné.'}
+  ];
+  function renderCatalog(){
+    const host=el('rehabCatalog');if(!host)return;host.replaceChildren();
+    for(const a of prehabCatalog){
+      const card=node('article',undefined,'rehab-catalog-card');const active=data.exercises.some(v=>!v.archived&&v.name===a.name);
+      card.append(node('small',a.group),node('h3',a.name),node('p',a.how),node('p',a.focus,'rehab-note'));
+      const select=button(active?'Déjà dans mes exercices':'Sélectionner et renseigner le dosage',()=>{
+        exerciseForm.elements.name.value=a.name;exerciseForm.elements.dose.value='';exerciseForm.elements.approved.checked=false;
+        exerciseForm.scrollIntoView({block:'center',behavior:'smooth'});exerciseForm.elements.dose.focus();
+      },'ghost');select.disabled=active;card.append(select);host.append(card)
+    }
+  }
+  let showPastPlan=false;
+  function refreshPlanVisibility(){
+    const host=el('planTimeline'),toggle=el('apexPlanHistoryToggle');if(!host||!toggle)return;
+    const rows=[...host.querySelectorAll('.plan-row')],past=rows.filter(a=>a.classList.contains('past'));
+    for(const row of rows)row.hidden=!showPastPlan&&row.classList.contains('past');
+    toggle.textContent=showPastPlan?'Masquer l’historique':'Afficher l’historique ('+past.length+')';
+    toggle.disabled=past.length===0;toggle.setAttribute('aria-pressed',String(showPastPlan));
+    el('apexPlanRange').textContent=showPastPlan?'Toutes les dates':'À partir du '+formatDate(localToday());
+    el('apexPlanCount').textContent=(rows.length-past.length)+' séance(s) à partir d’aujourd’hui · '+past.length+' passée(s) conservée(s)';
+    el('apexPlanEmpty').hidden=showPastPlan?rows.length>0:rows.length>past.length;
+    el('apexPlanReadOnly').hidden=!data.active;
+  }
+  const planRenderOriginal=renderPlan;
+  renderPlan=function(){const result=planRenderOriginal.apply(this,arguments);refreshPlanVisibility();return result};
+  el('apexPlanHistoryToggle').addEventListener('click',()=>{showPastPlan=!showPastPlan;refreshPlanVisibility()});
+
   function renderExercises(selected=checkedExercises()){
-    const host=el('rehabExercises'), checks=el('rehabExerciseChecks');
+    const host=el('rehabExercises'), checks=el('rehabExerciseChecks');renderCatalog();
     host.replaceChildren();checks.replaceChildren();
     const available=data.exercises.filter(a=>!a.archived);
     if(!available.length)host.append(node('p','Aucun exercice enregistré.','rehab-note'));
@@ -86,6 +122,7 @@
   cockpitPanel.id='rehabCockpit';cockpit.prepend(cockpitPanel);
   function renderMode(){
     const active=data.active;
+    el('rehabCatalogPanel').hidden=data.setup.phase!=='pre';refreshPlanVisibility();
     document.body.classList.toggle('apex-rehab-active',active);
     el('rehabModeBadge').textContent=active?'Mode genou actif':'Mode sport';
     el('rehabModeText').textContent=active?'Les suggestions et séances sportives sont suspendues. Ton parcours et tes mesures restent accessibles.':'Le mode sport reste actif. Le journal genou est accessible indépendamment.';
@@ -96,15 +133,15 @@
     if(data.setup.surgery)cockpitPanel.append(node('p','Intervention : '+formatDate(data.setup.surgery)));
     const last=data.entries.at(-1);cockpitPanel.append(node('p',last?'Dernière saisie : '+formatDate(last.date)+' · douleur avant '+val(last.before,' /10'):'Aucune mesure enregistrée pour le moment.'),button('Ouvrir mon suivi genou',()=>go('rehab'),'primary'));
     // Si une ancienne vue d’entraînement est encore ouverte, revenir au parcours dédié.
-    if(active&&['checkin','plan','library'].some(id=>el(id)?.classList.contains('active')))go('rehab');
+    if(active&&['checkin','library'].some(id=>el(id)?.classList.contains('active')))go('rehab');
   }
   function renderAll(){setFields(setup,data.setup);renderExercises();renderTrends();renderEntries();renderMode()}
-  const renderVersion=()=>document.querySelectorAll('.version').forEach(n=>n.textContent='V2.5.0');
+  const renderVersion=()=>document.querySelectorAll('.version').forEach(n=>n.textContent='V2.5.1');
   const legacyRefresh=refreshAll;
   refreshAll=function(){const result=legacyRefresh.apply(this,arguments);renderVersion();return result};
   renderVersion();
   const legacyGo=go;
-  go=function(id){return legacyGo(data.active&&['checkin','plan','library'].includes(id)?'rehab':id)};
+  go=function(id){return legacyGo(data.active&&['checkin','library'].includes(id)?'rehab':id)};
   // Le menu latéral est masqué sur téléphone : ajouter le module à la barre mobile.
   const mobileNav=document.querySelector('.mobile-bottom-nav');
   if(mobileNav&&!mobileNav.querySelector('.rehab-mobile-link')){
@@ -117,13 +154,13 @@
   // Ne modifie pas les plans ou données du coach ; les commandes d’entraînement sont suspendues.
   const reason=()=>{alert('Mode genou actif : utilise le parcours et les exercices validés avec ton professionnel.');go('rehab')};
   function block(name){const old=window[name];if(typeof old==='function')window[name]=function(){if(data.active)return reason();return old.apply(this,arguments)}}
-  ['generateApexWeek','resetPlan','openSession','startDomyos','startPilates','applyApexAdaptation','keepApexPlan','saveCheckin'].forEach(block);
+  ['generateApexWeek','resetPlan','openSession','startDomyos','startPilates','applyApexAdaptation','keepApexPlan','saveCheckin','markTraining'].forEach(block);
   el('rehabToggle').addEventListener('click',()=>{
     if(data.active&&!confirm('Réactiver les suggestions sportives APEX ? Cela ne constitue pas une autorisation médicale de reprendre l’entraînement.'))return;
     if(commit({...data,active:!data.active},data.active?'Mode sport réactivé.':'Mode genou activé.')){if(data.active){if(typeof closeSession==='function')closeSession();if(typeof closeExecution==='function')closeExecution()}renderMode()}
   });
   setup.addEventListener('submit',e=>{e.preventDefault();if(commit({...data,setup:getFields(setup)},'Parcours enregistré.'))renderMode()});
-  exerciseForm.addEventListener('submit',e=>{e.preventDefault();const a=getFields(exerciseForm);if(!a.name.trim()||!a.dose.trim())return status('Renseigne le nom et les consignes validées.',true);if(data.exercises.some(v=>!v.archived&&v.name===a.name.trim()&&v.dose===a.dose.trim()))return status('Cet exercice existe déjà.',true);if(commit({...data,exercises:[...data.exercises,{id:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),name:a.name.trim(),dose:a.dose.trim(),archived:false}]},'Exercice ajouté.')){exerciseForm.reset();renderExercises()}});
+  exerciseForm.addEventListener('submit',e=>{e.preventDefault();const a=getFields(exerciseForm);if(!exerciseForm.elements.approved.checked)return status('Confirme la validation du kiné.',true);if(!a.name.trim()||!a.dose.trim())return status('Renseigne le nom et les consignes validées.',true);if(data.exercises.some(v=>!v.archived&&v.name===a.name.trim()&&v.dose===a.dose.trim()))return status('Cet exercice existe déjà.',true);if(commit({...data,exercises:[...data.exercises,{id:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),name:a.name.trim(),dose:a.dose.trim(),archived:false}]},'Exercice ajouté.')){exerciseForm.reset();renderExercises()}});
   journal.addEventListener('submit',e=>{e.preventDefault();const f=getFields(journal);if(!validDate(f.date))return status('Indique une date valide.',true);const row={...f,exercises:checkedExercises()};const msg=data.entries.some(r=>r.date===row.date)?'Journée mise à jour.':'Journée enregistrée.';if(commit({...data,entries:[...data.entries.filter(r=>r.date!==row.date),row]},msg)){renderTrends();renderEntries();renderMode()}});
   journal.elements.date.addEventListener('change',()=>loadDay(journal.elements.date.value||dateNow()));
   el('rehabNewDay').addEventListener('click',()=>loadDay(dateNow()));
@@ -133,5 +170,5 @@
   el('rehabCsv').addEventListener('click',()=>{const headers=['Date','Douleur avant','Douleur après','Douleur J+1','Gonflement','Flexion °','Déficit extension °','Cuisse D cm','Cuisse G cm','Activité min','Exercices','Note'];const rows=data.entries.map(r=>[r.date,r.before,r.after,r.next,r.swelling,r.flexion,r.extension,r.right,r.left,r.minutes,r.exercises.join(' ; '),r.note]);download('APEX_genou_'+dateNow()+'.csv','\uFEFF'+[headers,...rows].map(r=>r.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')});
   el('rehabImport').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>5000000)throw new Error('fichier trop volumineux');const imported=normalize(JSON.parse(await file.text()));if(!confirm('Remplacer uniquement le journal genou de cet appareil par cette sauvegarde ? Exporte d’abord ta copie actuelle si nécessaire.'))return;const wasError=readError;readError=false;if(commit(imported,'Journal importé.')){renderAll();loadDay(dateNow());status('Journal importé.')}else readError=wasError}catch(err){status('Import refusé : fichier invalide ou incompatible.',true)}finally{e.target.value=''}});
   window.addEventListener('storage',e=>{if(e.key!==KEY_KNEE)return;try{data=e.newValue?normalize(JSON.parse(e.newValue)):empty();readError=false;renderAll();loadDay(journal.elements.date.value||dateNow());status('Suivi actualisé depuis un autre onglet.')}catch(err){status('Journal non lisible dans cet onglet.',true)}});
-  renderAll();loadDay(dateNow());if(storageError)status('Impossible de lire le journal. Préserve sa copie via l’export avant de réimporter.',true);
+  renderAll();loadDay(dateNow());refreshPlanVisibility();if(storageError)status('Impossible de lire le journal. Préserve sa copie via l’export avant de réimporter.',true);
 })();
