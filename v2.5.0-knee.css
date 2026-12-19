@@ -28,3 +28,5 @@ body.apex-rehab-active #testCountdown{visibility:hidden}
 body.apex-rehab-active #profile .week-builder,body.apex-rehab-active #profile .week-preview{display:none}
 body.apex-rehab-active button[data-view=rehab]{background:var(--accent);color:white}
 @media(max-width:600px){#rehab .panel{padding:16px}#rehab .rehab-trends{grid-template-columns:repeat(2,minmax(0,1fr))}#rehab .rehab-fields{grid-template-columns:1fr}#rehab .section-head{align-items:flex-start}}
+
+@media(max-width:820px){.mobile-bottom-nav.has-rehab{grid-template-columns:repeat(6,minmax(0,1fr))}.mobile-bottom-nav .rehab-mobile-link{color:var(--accent);font-weight:800}}
