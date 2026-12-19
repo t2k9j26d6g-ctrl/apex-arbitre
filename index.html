@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>APEX Arbitre V2.5.1</title>
+  <title>APEX Arbitre V2.5.2</title>
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="v2.5.0-knee.css?v=2.5.1" />
+  <link rel="stylesheet" href="v2.5.0-knee.css?v=2.5.2" />
 </head>
-<body data-apex-version="V2.5.1">
+<body data-apex-version="V2.5.2">
 <header class="topbar">
   <div><div class="brand">APEX <span>ARBITRE</span></div><div class="subtitle">Adaptation • Préparation • État • eXécution</div></div>
-  <div class="top-right"><span id="testCountdown" class="countdown">Test J-12</span><span id="cloudTopStatus" class="cloud-top-status local">LOCAL</span><span class="version">V2.5.1</span></div>
+  <div class="top-right"><span id="testCountdown" class="countdown">Test J-12</span><span id="cloudTopStatus" class="cloud-top-status local">LOCAL</span><span class="version">V2.5.2</span></div>
 </header>
 <div class="layout">
   <aside class="sidebar">
@@ -24,7 +24,7 @@
     <button class="nav" data-view="mental">◎ Mental / TOP</button>
     <button class="nav" data-view="history">↺ Historique</button>
     <button class="nav" data-view="sync">☁ Synchronisation</button>
-    <div class="aside-note">V2.5.1 · Suivi sportif et préparation genou.</div>
+    <div class="aside-note">V2.5.2 · Suivi sportif et préparation genou.</div>
   </aside>
 
   <main class="content">
@@ -71,7 +71,7 @@
       </div>
       <div class="panel"><div class="panel-head"><h2>Mes exercices validés</h2></div><p class="rehab-note">Ajoute uniquement les exercices convenus avec ton kinésithérapeute, sans progression automatique.</p>
         <form id="rehabExerciseForm" class="rehab-fields"><label>Exercice<input name="name" required maxlength="120" placeholder="Nom de l’exercice"></label><label>Consigne / dosage validés<input name="dose" required maxlength="220" placeholder="Séries, durée, amplitude…"></label><label class="rehab-confirm"><input type="checkbox" name="approved" required> Mon kiné a validé cet exercice et son dosage.</label><button class="primary" type="submit">Ajouter</button></form>
-        <div id="rehabExercises"></div>
+        <div id="rehabExercises"></div><div class="actions"><button type="button" class="ghost" id="rehabPlanFromExercises">Programmer dans Plan &amp; saison</button></div>
       </div>
       <div class="panel"><div class="panel-head"><h2>Journal de suivi</h2><span class="badge">Saisie quotidienne</span></div>
         <form id="rehabJournal">
@@ -98,7 +98,7 @@
         <div id="rehabTrends" class="rehab-trends"></div><p class="rehab-note">Les changements de mesures ne sont pas un score médical et ne constituent pas une autorisation de reprendre le sport.</p>
         <div id="rehabEntries"></div>
       </div>
-      <div class="panel"><h2>Données de suivi</h2><p class="rehab-note">Ce journal est conservé dans ce navigateur uniquement. Il n’est pas synchronisé avec Supabase ni inclus dans la sauvegarde APEX classique. Exporte-le régulièrement et conserve le fichier en lieu sûr.</p><div class="actions"><button type="button" class="primary" id="rehabExport">Exporter le journal JSON</button><button type="button" class="ghost" id="rehabCsv">Exporter le bilan CSV</button><label class="ghost rehab-import">Importer le journal<input type="file" id="rehabImport" accept=".json,application/json"></label></div></div>
+      <div class="panel"><h2>Données de suivi</h2><p class="rehab-note">Ce journal et les séances de renforcement planifiées sont conservés dans ce navigateur uniquement. Il n’est pas synchronisé avec Supabase ni inclus dans la sauvegarde APEX classique. Exporte-le régulièrement et conserve le fichier en lieu sûr.</p><div class="actions"><button type="button" class="primary" id="rehabExport">Exporter le journal JSON</button><button type="button" class="ghost" id="rehabCsv">Exporter le bilan CSV</button><label class="ghost rehab-import">Importer le journal<input type="file" id="rehabImport" accept=".json,application/json"></label></div></div>
       <p class="rehab-note">Informations générales : <a href="https://www.ameli.fr/assure/sante/themes/arthrose-genou/vivre-arthrose-genou" target="_blank" rel="noopener noreferrer">Assurance Maladie — vivre avec une arthrose du genou</a>. Les décisions de traitement et de reprise relèvent de l’équipe soignante.</p>
     </section>
 
@@ -123,7 +123,23 @@
 
     <section id="plan" class="view">
       <div class="section-head"><div><span class="eyebrow">OBJECTIF : TEST + SAISON RUGBY</span><h1>Plan APEX</h1><p>Planning à partir d’aujourd’hui. Les séances passées sont conservées et peuvent être réaffichées.</p></div><button class="ghost" onclick="resetPlan()">Réinitialiser le plan V2.0</button></div>
-      <div class="panel apex-plan-controls"><div><b id="apexPlanRange">À partir d’aujourd’hui</b><p class="muted" id="apexPlanCount"></p></div><button type="button" class="ghost" id="apexPlanHistoryToggle" aria-pressed="false" aria-controls="planTimeline">Afficher l’historique</button><p id="apexPlanReadOnly" hidden class="muted">Mode genou actif : planning consultable, entraînement automatique suspendu.</p></div>
+      <div class="panel apex-plan-controls"><div><b id="apexPlanRange">À partir d’aujourd’hui</b><p class="muted" id="apexPlanCount"></p></div><button type="button" class="ghost" id="apexPlanHistoryToggle" aria-pressed="false" aria-controls="planTimeline">Afficher l’historique</button><p id="apexPlanReadOnly" hidden class="muted">Mode genou actif : séances sportives suspendues. Les séances de renforcement validées restent accessibles.</p></div>
+      <div class="panel rehab-planner"><div class="panel-head"><h2>Renforcement genou</h2><button type="button" class="primary" id="rehabPlanToggle" aria-expanded="false" aria-controls="rehabPlanEditor">Programmer</button></div>
+        <p id="rehabPlanSummary" class="muted"></p>
+        <div id="rehabPlanEditor" hidden>
+          <p>Choisis les exercices déjà validés et les dates convenues avec ton kiné.</p>
+          <button type="button" class="ghost" id="rehabPlanChoose">Gérer mes exercices validés</button>
+          <form id="rehabPlanForm">
+            <fieldset><legend>Exercices à programmer</legend><div id="rehabPlanOptions"></div></fieldset>
+            <div class="rehab-plan-fields"><label>Date de début<input name="start" type="date" required></label><label>Fréquence<select name="repeat"><option value="once">Une fois</option><option value="weekly">Chaque semaine</option></select></label></div>
+            <div id="rehabPlanRecurrence" hidden><label>Dernière date<input name="end" type="date"></label><fieldset><legend>Jours convenus avec le kiné</legend><div class="rehab-plan-weekdays"><label><input type="checkbox" name="weekday" value="1"> Lun.</label><label><input type="checkbox" name="weekday" value="2"> Mar.</label><label><input type="checkbox" name="weekday" value="3"> Mer.</label><label><input type="checkbox" name="weekday" value="4"> Jeu.</label><label><input type="checkbox" name="weekday" value="5"> Ven.</label><label><input type="checkbox" name="weekday" value="6"> Sam.</label><label><input type="checkbox" name="weekday" value="0"> Dim.</label></div></fieldset></div>
+            <label class="rehab-plan-check"><input name="approved" type="checkbox" required> Les dates et la fréquence correspondent aux consignes de mon kiné.</label>
+            <button type="submit" class="primary" id="rehabPlanSubmit">Ajouter au planning</button>
+          </form>
+          <button type="button" class="ghost" id="rehabPlanCancelAll" hidden>Annuler les séances genou à venir</button>
+        </div>
+        <p id="rehabPlanStatus" role="status" aria-live="polite"></p>
+      </div>
       <div id="apexPlanEmpty" class="panel" hidden>Aucune séance prévue à partir d’aujourd’hui. L’historique reste disponible.</div>
       <div id="planTimeline" class="timeline"></div>
     </section>
@@ -257,6 +273,6 @@
   <script src="v2.3.0-adaptive.js"></script>
   <script src="v2.3.1-explain.js"></script>
   <script src="v2.4.0-progress.js"></script>
-  <script src="v2.5.0-knee.js?v=2.5.1"></script>
+  <script src="v2.5.0-knee.js?v=2.5.2"></script>
 </body>
 </html>
