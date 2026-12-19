@@ -17,7 +17,7 @@ const localToday=()=>TODAY_OVERRIDE||isoDay();
 const parseLocal=s=>new Date(s+'T12:00:00+02:00');
 const fmtDate=s=>parseLocal(s).toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit'});
 const diffDays=(a,b)=>Math.round((parseLocal(b)-parseLocal(a))/86400000);
-const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));refreshAll()};
+let persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));refreshAll()};
 function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.view===id));refreshAll()}
 document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>go(n.dataset.view));
 
