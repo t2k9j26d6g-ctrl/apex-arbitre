@@ -31,7 +31,7 @@
     for(const a of x.schedule||[]){if(!a||!validDate(a.date)||!Array.isArray(a.exercises))continue;
       const items=new Map();
       for(const ex of a.exercises.slice(0,500)){if(!ex||typeof ex!=='object')continue;const id=clean(ex.id,80),name=clean(ex.name,120),dose=clean(ex.dose,220);if(id&&name&&dose)items.set(id,{id,name,dose})}
-      if(items.size)scheduled.set(a.date,{date:a.date,exercises:[...items.values()],cancelled:a.cancelled===true});
+      if(items.size||a.pending===true)scheduled.set(a.date,{date:a.date,exercises:[...items.values()],pending:items.size===0,cancelled:a.cancelled===true});
     }
     out.schedule=[...scheduled.values()].sort((a,b)=>a.date.localeCompare(b.date));
     return out;
@@ -87,18 +87,26 @@
     else planMsg('Échec de l’enregistrement ; aucune séance modifiée.',true)
   }
   function showPlanner(open){el('rehabPlanEditor').hidden=!open;el('rehabPlanToggle').setAttribute('aria-expanded',String(open));el('rehabPlanToggle').textContent=open?'Fermer':'Programmer';if(open)renderPlanner()}
+  function updatePlanApproval(){
+    const selected=!!el('rehabPlanOptions').querySelector('input:checked');
+    el('rehabPlanApproval').hidden=!selected;planner.elements.approved.required=selected;
+    if(!selected)planner.elements.approved.checked=false;
+    const hint=el('rehabPlanRules');
+    const invalid=!isValidForDate(planner.elements.start.value);
+    hint.textContent=readError?'Journal illisible : importe une sauvegarde compatible.':invalid?'Cette date ne peut pas être programmée en préopératoire.':selected?'Confirme les consignes validées avant d’ajouter les exercices.':'Sans exercice sélectionné, la séance sera réservée « À définir », sans consigne d’entraînement.';
+  }
   function renderPlanner(){
     const options=el('rehabPlanOptions'),chosen=new Set([...options.querySelectorAll('input:checked')].map(a=>a.value));
     const available=data.exercises.filter(a=>!a.archived),today=dateNow();options.replaceChildren();
     for(const a of available){const label=node('label',undefined,'rehab-plan-check'),input=node('input');input.type='checkbox';input.name='exercise';input.value=a.id;input.checked=chosen.has(a.id);label.append(input,node('span',labelExercise(a)));options.append(label)}
-    if(!available.length)options.append(node('p','Aucun exercice validé. Ajoute-les dans Préparation genou.','muted'));
+    if(!available.length)options.append(node('p','Aucun exercice validé pour le moment. Tu peux quand même réserver une séance.','muted'));
     if(!planner.elements.start.value||planner.elements.start.value<today)planner.elements.start.value=today;
     planner.elements.start.min=today;
     planner.elements.end.min=planner.elements.start.value;
     const valid=isValidForDate(planner.elements.start.value);
     const max=data.setup.surgery&&data.setup.phase==='pre'?dayAdd(data.setup.surgery,-1):'';
     for(const field of [planner.elements.start,planner.elements.end]){if(max)field.max=max;else field.removeAttribute('max')}
-    el('rehabPlanSubmit').disabled=!available.length||!valid||readError;
+    el('rehabPlanSubmit').disabled=!valid||readError;updatePlanApproval();
     el('rehabPlanRecurrence').hidden=planner.elements.repeat.value!=='weekly';planner.elements.end.required=planner.elements.repeat.value==='weekly';planner.elements.end.disabled=planner.elements.repeat.value!=='weekly';
     el('rehabPlanCancelAll').hidden=!data.schedule.some(canCancel);
     const count=data.schedule.filter(a=>!a.cancelled&&a.date>=today).length;
@@ -108,23 +116,24 @@
   el('rehabPlanChoose').addEventListener('click',()=>{go('rehab');exerciseForm.scrollIntoView({block:'center',behavior:'smooth'})});
   el('rehabPlanFromExercises').addEventListener('click',()=>{go('plan');showPlanner(true);el('rehabPlanEditor').scrollIntoView({block:'center',behavior:'smooth'})});
   // Les choix de dates et de fréquence sont saisis, jamais prescrits par APEX.
+  el('rehabPlanOptions').addEventListener('change',()=>{planner.elements.approved.checked=false;updatePlanApproval()});
   planner.elements.repeat.addEventListener('change',renderPlanner);
   planner.elements.start.addEventListener('change',renderPlanner);
   el('rehabPlanCancelAll').addEventListener('click',()=>{const dates=data.schedule.filter(canCancel).map(a=>a.date);if(dates.length&&confirm('Annuler les '+dates.length+' séance(s) genou à venir non commencées ? L’historique reste conservé.'))cancelSessions(dates)});
   planner.addEventListener('submit',e=>{
     e.preventDefault();const f=new FormData(planner),start=String(f.get('start')||''),repeat=f.get('repeat')==='weekly',end=repeat?String(f.get('end')||''):start;
     const selected=data.exercises.filter(a=>!a.archived&&f.getAll('exercise').includes(a.id)).map(({id,name,dose})=>({id,name,dose}));
-    if(!selected.length||!planner.elements.approved.checked)return planMsg('Sélectionne les exercices et confirme la fréquence validée.',true);
+    if(selected.length&&!planner.elements.approved.checked)return planMsg('Confirme les exercices et la fréquence validés, ou désélectionne les exercices pour réserver seulement.',true);
     if(!validDate(start)||!validDate(end)||start<dateNow()||end<start||end>dayAdd(start,365)||!isValidForDate(start)||!isValidForDate(end))return planMsg('Vérifie les dates : période de 366 jours maximum, avant l’intervention si sa date est renseignée.',true);
     const weekdays=new Set(f.getAll('weekday').map(Number));if(repeat&&!weekdays.size)return planMsg('Choisis au moins un jour de la semaine.',true);
     const dates=[];for(let day=start;day<=end;day=dayAdd(day,1)){if(!repeat||weekdays.has(new Date(day+'T12:00:00Z').getUTCDay()))dates.push(day)}
     if(!dates.length)return planMsg('Aucune date ne correspond aux jours sélectionnés.',true);
     const schedule=new Map(data.schedule.map(a=>[a.date,a]));let added=0,skipped=0;
-    for(const day of dates){const previous=schedule.get(day);if(previous&&!previous.cancelled){skipped++;continue}
-      schedule.set(day,{date:day,exercises:selected,cancelled:false});added++;
+    for(const day of dates){const previous=schedule.get(day);if(previous&&!previous.cancelled&&!(previous.pending&&selected.length)){skipped++;continue}
+      schedule.set(day,{date:day,exercises:selected,pending:selected.length===0,cancelled:false});added++;
     }
     if(!added)return planMsg('Ces dates sont déjà programmées. Annule les séances non commencées à modifier, puis reprogramme-les.',true);
-    if(commit({...data,schedule:[...schedule.values()]},'Planning genou enregistré.')){planner.elements.approved.checked=false;renderPlan();renderPlanner();planMsg(added+' séance(s) ajoutée(s).'+(skipped?' '+skipped+' date(s) déjà programmée(s), inchangée(s).':''));showPlanner(false)}
+    if(commit({...data,schedule:[...schedule.values()]},'Planning genou enregistré.')){planner.elements.approved.checked=false;renderPlan();renderPlanner();planMsg(added+(selected.length?' séance(s) ajoutée(s) ou complétée(s).':' séance(s) réservée(s) à définir.')+(skipped?' '+skipped+' date(s) déjà programmée(s), inchangée(s).':''));showPlanner(false)}
     else planMsg('Échec de l’enregistrement ; planning inchangé.',true);
   });
   function makePlanRow(a){
@@ -134,12 +143,19 @@
     const box=node('div',undefined,'datebox'),date=new Date(a.date+'T12:00:00Z');
     box.append(node('b',a.date.slice(8)+'/'+a.date.slice(5,7)),node('span',date.toLocaleDateString('fr-FR',{weekday:'short',timeZone:'UTC'})));
     const code=node('div','GEN','plan-code'),body=node('div',undefined,'plan-body');
-    const stateLabel=a.cancelled?'Annulée':done===a.exercises.length?'Réalisée':done?'Partiellement réalisée':!valid&&!past?'À revalider':past?'Non renseignée':'Planifiée';
+    const stateLabel=a.cancelled?'Annulée':a.pending?'À définir':done===a.exercises.length?'Réalisée':done?'Partiellement réalisée':!valid&&!past?'À revalider':past?'Non renseignée':'Planifiée';
     body.append(node('h3','Renforcement genou · '+stateLabel));
+    if(a.pending)body.append(node('p','Créneau réservé. Exercices et dosage à définir avec le kiné. Aucun exercice prescrit.'));
     for(const x of a.exercises)body.append(node('p',x.name+' — '+x.dose));
     if(!valid&&!past&&!a.cancelled&&done!==a.exercises.length)body.append(node('small','Consignes ou phase modifiées : fais revalider la séance avant de la réaliser.'));
     const actions=node('div',undefined,'rehab-plan-actions');
-    if(a.date<=today&&!a.cancelled)actions.append(button('Suivi de la séance',()=>{go('rehab');loadDay(a.date);journal.scrollIntoView({block:'start',behavior:'smooth'})},'ghost'));
+    if(a.pending&&!a.cancelled&&!past&&isValidForDate(a.date))actions.append(button('Compléter les exercices',()=>{
+      planner.elements.start.value=a.date;planner.elements.repeat.value='once';planner.elements.approved.checked=false;
+      for(const check of el('rehabPlanOptions').querySelectorAll('input'))check.checked=false;
+      showPlanner(true);el('rehabPlanEditor').scrollIntoView({block:'center',behavior:'smooth'});
+      if(!data.exercises.some(x=>!x.archived))planMsg('Ajoute d’abord les exercices validés via « Gérer mes exercices validés », puis complète ce créneau.');
+    },'ghost'));
+    if(!a.pending&&a.date<=today&&!a.cancelled)actions.append(button('Suivi de la séance',()=>{go('rehab');loadDay(a.date);journal.scrollIntoView({block:'start',behavior:'smooth'})},'ghost'));
     if(canCancel(a))actions.append(button('Annuler',()=>{if(confirm('Annuler la séance genou du '+formatDate(a.date)+' ?'))cancelSessions([a.date])}));
     row.append(box,code,body,actions);return row;
   }
@@ -224,7 +240,7 @@
     if(active&&['checkin','library'].some(id=>el(id)?.classList.contains('active')))go('rehab');
   }
   function renderAll(){setFields(setup,data.setup);renderExercises();renderTrends();renderEntries();renderMode()}
-  const renderVersion=()=>document.querySelectorAll('.version').forEach(n=>n.textContent='V2.5.2');
+  const renderVersion=()=>document.querySelectorAll('.version').forEach(n=>n.textContent='V2.5.3');
   const legacyRefresh=refreshAll;
   refreshAll=function(){const result=legacyRefresh.apply(this,arguments);renderVersion();return result};
   renderVersion();
