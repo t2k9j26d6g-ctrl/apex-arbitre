@@ -101,6 +101,15 @@
   function renderAll(){setFields(setup,data.setup);renderExercises();renderTrends();renderEntries();renderMode()}
   const legacyGo=go;
   go=function(id){return legacyGo(data.active&&['checkin','plan','library'].includes(id)?'rehab':id)};
+  // Le menu latéral est masqué sur téléphone : ajouter le module à la barre mobile.
+  const mobileNav=document.querySelector('.mobile-bottom-nav');
+  if(mobileNav&&!mobileNav.querySelector('.rehab-mobile-link')){
+    const mobileButton=button('✚',()=>{if(typeof closeExecution==='function')closeExecution();go('rehab')},'rehab-mobile-link');
+    mobileButton.setAttribute('aria-label','Préparation genou');
+    mobileButton.append(node('span','Genou')); 
+    mobileNav.insertBefore(mobileButton,mobileNav.children[1]||null);
+    mobileNav.classList.add('has-rehab');
+  }
   // Ne modifie pas les plans ou données du coach ; les commandes d’entraînement sont suspendues.
   const reason=()=>{alert('Mode genou actif : utilise le parcours et les exercices validés avec ton professionnel.');go('rehab')};
   function block(name){const old=window[name];if(typeof old==='function')window[name]=function(){if(data.active)return reason();return old.apply(this,arguments)}}
