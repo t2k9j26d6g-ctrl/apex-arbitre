@@ -53,3 +53,28 @@ body.apex-rehab-active button[data-view=rehab]{background:var(--accent);color:wh
 body.apex-rehab-active #plan .section-head>button,body.apex-rehab-active #plan .match-log-btn{display:none!important}
 body.apex-rehab-active #plan .plan-row[role=button]{cursor:default}
 @media(max-width:600px){.apex-plan-controls{align-items:flex-start}.apex-plan-controls button{width:100%}}
+
+
+/* V2.5.2 — programme de renforcement dans Plan & saison */
+.rehab-planner .panel-head{flex-wrap:wrap;gap:12px}
+#rehabPlanEditor{margin-top:14px}
+#rehabPlanForm{margin:12px 0}
+#rehabPlanForm fieldset{border:1px solid var(--line);border-radius:11px;padding:12px;margin:12px 0;min-width:0}
+#rehabPlanForm legend{font-weight:700;font-size:15px;padding:0 6px}
+#rehabPlanForm label{font-size:14px}
+#rehabPlanForm input[type=date],#rehabPlanForm select{display:block;width:100%;margin-top:6px;min-height:44px;font-size:16px}
+.rehab-plan-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.rehab-plan-check{display:flex;align-items:flex-start;gap:9px;margin:10px 0;overflow-wrap:anywhere;line-height:1.45}
+.rehab-plan-check input,.rehab-plan-weekdays input{width:auto;margin:3px 0 0;flex-shrink:0}
+.rehab-plan-weekdays{display:flex;gap:12px;flex-wrap:wrap}
+.rehab-plan-weekdays label{display:flex;gap:6px;align-items:center}
+#rehabPlanStatus{margin-top:10px;color:var(--accent);font-size:14px}
+#rehabPlanStatus[data-error=true]{color:var(--red)}
+#rehabPlanSubmit:disabled{opacity:.55;cursor:default}
+#plan .rehab-plan-row{border-left:4px solid var(--accent);background:#f2f8f6;cursor:default}
+#plan .rehab-plan-row:hover{transform:none}
+#plan .rehab-plan-row .plan-code{background:#dceee8;color:#23674d}
+#plan .rehab-plan-row .plan-body p{margin:4px 0;overflow-wrap:anywhere}
+.rehab-plan-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.rehab-plan-actions button{white-space:normal;font-size:14px}
+@media(max-width:820px){#plan .rehab-plan-row{grid-template-columns:50px 44px minmax(0,1fr)}.rehab-plan-actions{grid-column:2/-1;flex-direction:row;flex-wrap:wrap}}
